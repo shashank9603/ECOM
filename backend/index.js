@@ -20,7 +20,10 @@ mongoose.connect(process.env.MONGODB_URL)
     })
 
 app.get("/",(req,res)=>{
-    res.json({message:"server is running"})
+    res.json({message:"server is running",timestamp:new Date().toISOString()})
+})
+app.get("/api/health",(req,res)=>{
+    res.json({status:"OK",message:"API is working",timestamp:new Date().toISOString()})
 })
 app.use("/api/auth",authRoutes)
 app.use("/api/product",productRoutes)
@@ -28,4 +31,5 @@ app.use("/api/product",productRoutes)
 const cartRoutes=require("./routes/cartRoutes")
 app.use("/api/cart",cartRoutes)
 
-app.listen(5000,()=>console.log("server runns on port 5000"))
+const PORT = process.env.PORT || 5000
+app.listen(PORT,()=>console.log(`server running on port ${PORT}`))
