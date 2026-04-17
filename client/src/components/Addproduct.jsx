@@ -22,9 +22,8 @@ export default function Addproduct() {
                 }
             })
             .catch(err=>{
-                if(err?.response?.data.message){
-                    console.log(err)
-                }
+                console.log("Add product error:", err.response?.data || err.message)
+                alert(err.response?.data?.message || "Failed to add product")
             })
     }
   return (

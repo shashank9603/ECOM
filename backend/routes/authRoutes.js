@@ -8,14 +8,19 @@ router.post("/register",async (req,res)=>{
     try{
         const {name,email,password,mobile}=req.body 
         console.log("----------",name,email,password,mobile)
-        const existingUser= await User.findOne({email})
+        const existingUser= await User.findOne({})
+        let userRole = "user"
+        if(!existingUser){
+            userRole = "admin"
+        }
+        const emailExists = await User.findOne({email})
 
-        if(existingUser){
+        if(emailExists){
             return res.status(401).json({message:"User already exists"})
         }
         const hashedPassword=await bcrypt.hash(password,10)
         const user=await User.create({
-            name,email,password:hashedPassword,mobile
+            name,email,password:hashedPassword,mobile,role:userRole
         })
         return res.status(201).json({message:"User created successfully"})
     }
@@ -37,7 +42,7 @@ router.post("/login",async (req,res)=>{
             return res.status(401).json({message:"Invalid password"})
         }
         const token=jwt.sign(
-            {id:user._id},
+            {id:user._id,role:user.role},
             process.env.JWT_SECRET,
             {expiresIn:"1d"}
         )
